@@ -1,0 +1,42 @@
+/**
+ * Convert a value to snake_case.
+ * - Accepts strings or numbers; returns empty string for null/empty input.
+ * - Normalizes Unicode and strips diacritics.
+ * - Splits on case transitions and any non-alphanumeric characters.
+ * - Collapses multiple separators and trims leading/trailing underscores.
+ */
+function toSnakeCase(input) {
+	if (input == null) return '';
+	const t = typeof input;
+	if (t === 'object' || t === 'function') {
+		throw new TypeError('toSnakeCase expects a string or number, got ' + (input === null ? 'null' : t));
+	}
+
+	const str = String(input).trim();
+	if (!str) return '';
+
+	return str
+		.normalize('NFKD')
+		.replace(/\p{Diacritic}/gu, '')
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.replace(/[^A-Za-z0-9]+/g, '_')
+		.replace(/^_+|_+$/g, '')
+		.replace(/_+/g, '_')
+		.toLowerCase();
+}
+
+// Examples (for quick testing):
+const examples = [
+	'Hello World',
+	'first name',
+	'user_id',
+	'SCREEN_NAME',
+	'mobile-number',
+	'camelCaseExample',
+	'Accented élève'
+];
+for (const ex of examples) {
+	// prints: original -> snake_case
+	console.log(`${ex} -> ${toSnakeCase(ex)}`);
+}
+
